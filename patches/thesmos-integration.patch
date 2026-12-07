@@ -1889,10 +1889,10 @@ index 978dafda..2079231d 100644
  	}
 diff --git a/object/thesmos_claim_configuration.go b/object/thesmos_claim_configuration.go
 new file mode 100644
-index 00000000..ce469f8c
+index 00000000..b5e373c5
 --- /dev/null
 +++ b/object/thesmos_claim_configuration.go
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,235 @@
 +// Copyright 2026 The Thesmos integration contributors.
 +//
 +// Licensed under the Apache License, Version 2.0 (the "License");
@@ -1967,6 +1967,9 @@ index 00000000..ce469f8c
 +			return fmt.Errorf("tokenFields entry %d: %w", i+1, err)
 +		}
 +		if err := checkClaimDecodes(name, tokenFieldSample(field)); err != nil {
++			return fmt.Errorf("tokenFields entry %d: %w", i+1, err)
++		}
++		if err := checkClaimNameMatchesUserField(name, tokenFieldSample(field)); err != nil {
 +			return fmt.Errorf("tokenFields entry %d: %w", i+1, err)
 +		}
 +	}
