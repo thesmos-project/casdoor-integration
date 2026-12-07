@@ -34,6 +34,24 @@ field or feature is not evidence.
 
 ## Rebased so far
 
+`casdoor-integration.patch` rebases onto the checkpoint with eleven files
+resolved, `go build ./...` passes and `go test ./scim/...` passes. The object
+package tests need a database and were not run here.
+
+Resolutions, and what upstream had already answered:
+
+| Area | Resolution |
+|---|---|
+| SCIM listing (`user_handler.go`, `group_handler.go`) | **Upstream supersedes.** `userFilterColumns` maps `username`, `externalid` and `displayname`; `groupFilterColumns` and `groupFilterCond` cover `displayname` and `members`. The patch's `listFilter`/`listSession` listing was dropped in favour of `filterToCond`. |
+| Token hint lookup (`object/token.go`) | **Upstream supersedes.** Its getter list already tries the hinted type first and falls back to the other, with the RFC 7662 comment. |
+| Token verification | Keep the patch: `getTokenVerificationCert` and retained signing certificates have no upstream counterpart; call sites in `token_jwt.go` and `token_standard_jwt.go` use it. |
+| Refresh token signing | Keep both: upstream's `signJwtToken` helper plus the patch's `kid` header. |
+| `GetOAuthToken` | Upstream's parameter list (phone and actor-token parameters) plus the patch's trailing `redirectUri`. |
+| Application fields | Upstream struct plus `RetainedSigningCerts` and `UsePersistentSamlNameId`. |
+| Application update | Upstream's `CheckApplicationCustomHtml` validation, then the patch's retained-certificate carry-over. |
+| Introspection | Keep the patch's `GetApplicationToken`, which also checks expiry and application binding. |
+| SCIM server config | Upstream plus `MaxResults: 100`. |
+
 `casdoor-secure-startup.patch` applies to `v4.34.0` with one resolution in
 `main.go`: upstream added `routers.TracingFilter` and
 `routers.ForwardAuthFilter` where the patch inserts `routers.SecureCookieFilter`
