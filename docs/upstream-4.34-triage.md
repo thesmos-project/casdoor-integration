@@ -99,6 +99,22 @@ tree now carries.
 
 ## Order for the remaining rebase
 
+The series must be rebased in its own order, not patch by patch:
+`casdoor-claim-configuration.patch` calls `isProtectedCustomClaim`, which
+`casdoor-integration.patch` defines. Applying the claim patch alone compiles
+only up to that missing symbol, which is how the dependency was found.
+
+Work already resolved on the scratch tree for the claim patch, kept in
+`/tmp/claims-rebase-wip.diff` until the integration patch lands first:
+
+- `object/init_data.go` imports are the union of both sides
+  (`encoding/json`, `fmt`, `path/filepath`, `strings`, `time`), all still used.
+- In `initDefinedApplication`, upstream validates before replacing and the patch
+  merges when `initDataMerge` is set; the resolution validates first, then
+  merges and returns, then falls through to the replacement path.
+- In `getTokenAttributeClaims`, upstream's guard
+  (`item == nil || isProtectedCustomClaim(item.Name)`) is kept.
+
 1. `casdoor-ldap-license.patch`: keep as-is.
 2. `casdoor-build-chain.patch`, `casdoor-frontend.patch`: re-resolve the lockfile.
 3. `casdoor-claim-configuration.patch` and `casdoor-claim-errors.patch`: merge the
