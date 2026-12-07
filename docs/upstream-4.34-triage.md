@@ -40,6 +40,36 @@ field or feature is not evidence.
 for `sessionCookieSecure`. Keeping all three resolves it. `gofmt` is clean and
 `go build ./object ./routers ./radius .` succeeds.
 
+`casdoor-frontend.patch` and `casdoor-build-chain.patch` rebase together, since
+both rewrite `web/package.json` and `web/yarn.lock`. The tree builds: the lock
+regenerates reproducibly (`yarn install --frozen-lockfile`), and `yarn build`
+passes with vite 6.4.3, react-router-dom 7.18.2 and SheetJS 0.20.3.
+
+### Dependency decisions, with advisory evidence
+
+| Dependency | Upstream 4.34.0 | Decision | Evidence |
+|---|---|---|---|
+| `vite` | `^5.4.11` | keep `6.4.3` | OSV reports 17 advisories against 5.4.11 |
+| `postcss-selector-parser` | 6.1.4 in the lock | keep the 7.1.6 pin | OSV reports `GHSA-rj75-hqrm-r3gf` against 6.1.4 |
+| `source-map-js` | 1.2.1 in the lock | keep the 1.2.2 pin | OSV reports `GHSA-68fv-2mgg-jv7q` against 1.2.1 |
+| `qs` | 6.17.1 in the lock | **drop the 6.16.0 pin** | upstream is newer and OSV reports no advisory against 6.17.1 |
+| `cypress` | `^16.4.0` | **drop the 16.1.1 pin** | upstream is newer |
+| `xlsx` | `^0.18.5` from npm | keep the official-distribution tarball | OSV reports two advisories against 0.18.5; the patch uses 0.20.3 from cdn.sheetjs.com |
+
+### SSH host key: upstream caught up, but not to the same answer
+
+Upstream 4.34.0 now has the field: `object/viaSSHDialer.go` verifies the host
+key, and `SyncerEditPage.tsx` declares `sshHostKey` with the same name, label
+and condition, and the English locale has `"SSH host key"`.
+
+It is not the same answer. Upstream renders a single-line `text` input that is
+optional, and its dialer accepts an empty key
+(`hostKey == "" || isMatched(...)`). The patch makes the field a `textarea`
+with `required: true` and the `ssh-keyscan` guidance, so the tunnel is never
+opened against an unverified server. The rebased patch therefore shrinks to a
+delta on the upstream field plus one locale key per language, which is what the
+tree now carries.
+
 ## Upstream equivalents, checked
 
 | Area | Upstream state | Verdict |
@@ -77,4 +107,3 @@ for `sessionCookieSecure`. Keeping all three resolves it. `gofmt` is clean and
 5. `casdoor-security.patch`: dependency and ACME comparison.
 6. `casdoor-modification-notices.patch`: regenerate against the final file set.
 7. `casdoor-branding.patch`: last, on the redesigned components.
-
