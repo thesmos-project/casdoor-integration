@@ -1889,10 +1889,10 @@ index 978dafda..2079231d 100644
  	}
 diff --git a/object/thesmos_claim_configuration.go b/object/thesmos_claim_configuration.go
 new file mode 100644
-index 00000000..c36c706b
+index 00000000..ce469f8c
 --- /dev/null
 +++ b/object/thesmos_claim_configuration.go
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,232 @@
 +// Copyright 2026 The Thesmos integration contributors.
 +//
 +// Licensed under the Apache License, Version 2.0 (the "License");
@@ -2000,6 +2000,30 @@ index 00000000..c36c706b
 +		if err := checkClaimDecodes(item.Name, tokenAttributeSample(item)); err != nil {
 +			return fmt.Errorf("tokenAttributes entry %d: %w", i+1, err)
 +		}
++		if err := checkClaimNameMatchesUserField(item.Name, tokenAttributeSample(item)); err != nil {
++			return fmt.Errorf("tokenAttributes entry %d: %w", i+1, err)
++		}
++	}
++	return nil
++}
++
++// A claim name that matches a User field, compared case-insensitively, must carry
++// that field's type. Casdoor reserves "roles" for role objects, so group or role
++// names have to be issued under another name such as "role_names".
++func checkClaimNameMatchesUserField(name string, value interface{}) error {
++	member, ok := reflect.TypeOf(User{}).FieldByNameFunc(func(candidate string) bool {
++		return strings.EqualFold(candidate, name)
++	})
++	if !ok || member.PkgPath != "" {
++		return nil
++	}
++	encoded, err := json.Marshal(value)
++	if err != nil {
++		return fmt.Errorf("claim %q cannot be encoded", name)
++	}
++	decoded := reflect.New(member.Type).Interface()
++	if err := json.Unmarshal(encoded, decoded); err != nil {
++		return fmt.Errorf("claim %q is reserved by Casdoor for its own token field and cannot carry this value; issue the value under another claim name", name)
 +	}
 +	return nil
 +}
