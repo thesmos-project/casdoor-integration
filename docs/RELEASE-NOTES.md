@@ -2,11 +2,45 @@
 
 | Item | Value |
 | --- | --- |
-| Version | `v4.15.0-thesmos.5` |
-| Based on | Casdoor `v4.15.0` with [ten patches](PATCHES.md) |
+| Version | `v4.34.0-thesmos.1-rc.1` (candidate; acceptance pending) |
+| Based on | Casdoor `v4.34.0` with [two patches](PATCHES.md) |
 | Platform | `linux/amd64` |
-| Image | `registry.thesmos.dev/thesmos/casdoor@sha256:edb3af265134c25ff1b0d209ab214b5269f865a1c706f602e83d8f7a0155a59c` |
+| Image | Built by the publish workflow; the digest is recorded here and in the README once it exists |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
+
+## v4.34.0-thesmos.1-rc.1
+
+Rebases the integration from Casdoor `v4.15.0` to `v4.34.0`. The two patches
+apply to that tag and the pinned source builds; the candidate is not accepted
+and no image is published yet.
+
+Upstream took over five things the integration used to patch, so they are gone:
+
+- **SCIM attribute filters.** `userFilterColumns` covers `userName`,
+  `externalId` and `displayName`, and group filters cover `displayName` and
+  `members`.
+- **Token hint lookup.** The lookup already tries the hinted type and falls back
+  to the other.
+- **ACME client.** Upstream uses `casbin/lego`. The integration's proxy support
+  for ACME requests is the one capability lost in that trade, and it is
+  recorded for the next security review.
+- **Shared application organization.** A shared application now returns the
+  signed-in person's organization, so the per-organization application copy is
+  gone.
+- **Initial administrator password.** Upstream reads it when it creates the
+  built-in administrator; the integration still requires a configured SSH host
+  key and still refuses unsafe startup settings.
+
+Kept, because upstream still does not do them: structured JSON claims with their
+validation and errors, persistent SAML NameIDs, retained signing certificates,
+the strict SSH host key check that refuses an empty key, secure startup and
+Secure cookies behind a proxy, the console dependency floors that current
+advisories still require, and the organization branding and toast contrast
+styles.
+
+`go build ./...`, the console build and the database-free evaluation tests pass
+on the rebased tree. Rendered sign-in pages and the Harbor Lane demonstration
+still need a running installation.
 
 ## v4.15.0-thesmos.5
 

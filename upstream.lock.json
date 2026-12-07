@@ -1,57 +1,18 @@
 {
   "repository": "https://github.com/casdoor/casdoor.git",
-  "tag": "v4.15.0",
-  "commit": "2301694036cbdcf932b3b1cbef02fb61d9820429",
+  "tag": "v4.34.0",
+  "commit": "fca343e7bde73e0cedb4df31027b5e8b080249b1",
   "status": "release",
   "patches": [
     {
-      "path": "patches/casdoor-integration.patch",
-      "sha256": "678a8d09f5fb3df5eba7450aafa4ebc73ea69d25ca39f40dc7f450024691ad04",
-      "purpose": "SCIM behavior, typed JWT claims, persistent SAML NameIDs, OAuth redirect binding, retained signing-key support and concurrent sign-in session bookkeeping."
+      "path": "patches/thesmos-integration.patch",
+      "sha256": "118cfe47b2c79ec569dfbf5ed87581929d221f2d4a244de264861e6ece751c47",
+      "purpose": "SCIM and SAML integration, JSON claims, retained signing keys, redirect and client binding, strict SSH host key verification, secure startup and the license notices for the modified Go files."
     },
     {
-      "path": "patches/casdoor-security.patch",
-      "sha256": "93b252e3172215bed66fc435db44e45f4aec24b7ac977db87318fadfec053600",
-      "purpose": "Go dependency updates, maintained ACME implementation and SAML regression coverage."
-    },
-    {
-      "path": "patches/casdoor-frontend.patch",
-      "sha256": "2ad1f36bbd32b48d6c07752b15031193251a5d6aa79b95c9e6c3d7ffbdae6346",
-      "purpose": "Frontend runtime dependency updates, including SheetJS from its official distribution."
-    },
-    {
-      "path": "patches/casdoor-build-chain.patch",
-      "sha256": "15f16374b94f35374a8ded051a9d7a60c857de01cbdf9301f1fa8471ffd5e41f",
-      "purpose": "Frontend build dependency updates."
-    },
-    {
-      "path": "patches/casdoor-claim-configuration.patch",
-      "sha256": "ebee4dc53db46f7bd19fc9a4a039b6257f6883118eaaed55641a0a5a8843cc85",
-      "purpose": "Validate claim configuration and restrict partial application writes."
-    },
-    {
-      "path": "patches/casdoor-ldap-license.patch",
-      "sha256": "b5f153841ed37374899a7a6e920aabaa6ec94f249c461f820fe3a5808176b0e8"
-    },
-    {
-      "path": "patches/casdoor-secure-startup.patch",
-      "sha256": "5bae78ae601ab11f0b12b6438d2f15cd988bc8d7111a0e814b20769b9cc1179a",
-      "purpose": "Set the built-in administrator password from a bootstrap secret before serving, refuse unsafe startup settings, disable RADIUS without a port, and bound the database connection pool."
-    },
-    {
-      "path": "patches/casdoor-modification-notices.patch",
-      "sha256": "9e670b4bdd638664c44188fc7fb38af77e46c4063ad3c9c7d4048e83e8b07263",
-      "purpose": "Notice in each modified Casdoor source file that it was changed, as the Apache License 2.0 requires."
-    },
-    {
-      "path": "patches/casdoor-branding.patch",
-      "sha256": "3d8bf1a07f24764cc24c402b49a7dbb1f760dbbbb9771cef7abe7c1bd1653805",
-      "purpose": "Each organization brands a shared application's sign-in pages, and its own console footer; toast text meets WCAG 2.2 AA contrast."
-    },
-    {
-      "path": "patches/casdoor-claim-errors.patch",
-      "sha256": "0999709424b730cdcff3da2db734d6a516c75773424f9ae9cf88419bb0609578",
-      "purpose": "Name the allowed claim categories and types in validation errors, and explain that a reserved claim name needs another name."
+      "path": "patches/thesmos-console.patch",
+      "sha256": "801419447fa23ee70d5a5c58ccbf4ec17b7ecbea80ae1229794aac295cef21e3",
+      "purpose": "Console dependencies, locales, the SSH host key field and the organization branding and toast contrast styles."
     }
   ]
 }
