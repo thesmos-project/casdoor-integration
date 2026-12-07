@@ -3038,10 +3038,10 @@ index 00000000..f4b44940
 +}
 diff --git a/object/thesmos_secure_startup.go b/object/thesmos_secure_startup.go
 new file mode 100644
-index 00000000..4db2f17e
+index 00000000..82b56d4d
 --- /dev/null
 +++ b/object/thesmos_secure_startup.go
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,133 @@
 +// Copyright 2026 The Thesmos integration contributors.
 +// Added for the Thesmos integration evaluation, 2026-10-07.
 +//
@@ -3124,9 +3124,9 @@ index 00000000..4db2f17e
 +
 +	if options.AdminPasswordFile == "" {
 +		if options.Enabled {
-+			return notices, fmt.Errorf("the built-in administrator has a default password; set bootstrapAdminPasswordFile to a file containing a unique password of at least %d characters", minBootstrapAdminPasswordLength)
++			return notices, fmt.Errorf("the built-in administrator has no password or a default password; set bootstrapAdminPasswordFile to a file containing a unique password of at least %d characters", minBootstrapAdminPasswordLength)
 +		}
-+		return append(notices, "WARNING: the built-in administrator has a default password; change it before exposing Casdoor"), nil
++		return append(notices, "WARNING: the built-in administrator has no password or a default password; change it before exposing Casdoor"), nil
 +	}
 +	raw, err := os.ReadFile(options.AdminPasswordFile)
 +	if err != nil {
@@ -3154,6 +3154,12 @@ index 00000000..4db2f17e
 +}
 +
 +func hasKnownDefaultPassword(user *User, organization *Organization) bool {
++	// Casdoor v4.34 creates built-in/admin without a password unless
++	// initAdminPassword is set, leaving the administrator unset until the
++	// welcome page. Treat that state as needing the bootstrap password too.
++	if user.Password == "" {
++		return true
++	}
 +	passwordType := user.PasswordType
 +	if passwordType == "" {
 +		passwordType = organization.PasswordType
