@@ -170,6 +170,23 @@ all pass. The evaluation tests cover SAML trust and the SSH host key check.
 
 ## Order for the remaining rebase
 
+### Claim configuration, claim errors and notices
+
+`casdoor-claim-configuration.patch` conflicted in `object/init_data.go` only,
+in the two places already recorded above. Upstream now has `initDataMerge`
+itself, so the merge branch is upstream's and the resolution adds the
+validation before it. The patch's test called `initDefinedApplication` with one
+argument; upstream's takes the raw document too, so the test passes `nil`.
+
+`casdoor-claim-errors.patch` applied cleanly.
+
+`casdoor-modification-notices.patch` adds both notice lines to 27 files. The
+four files restored from the dropped ACME swap are pristine upstream and carry
+no notice, which is correct: they are no longer modified.
+
+`go build ./...` and `go vet` over `object`, `scim`, `certificate` and
+`controllers` pass at checkpoint `4b50c36e`.
+
 The series must be rebased in its own order, not patch by patch:
 `casdoor-claim-configuration.patch` calls `isProtectedCustomClaim`, which
 `casdoor-integration.patch` defines. Applying the claim patch alone compiles
