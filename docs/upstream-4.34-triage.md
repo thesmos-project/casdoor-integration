@@ -205,6 +205,34 @@ needs a running Casdoor with a database and a browser, which this environment
 does not provide. The console build proves the components compile, not that
 each organization's brand renders correctly.
 
+## Regenerating the series: one structural decision
+
+The rebased tree is `9d682b31` in the scratch clone; the base is `v4.34.0`.
+Reproducing the old ten-patch split faithfully is no longer mechanical:
+
+- Five patches lost hunks to upstream (SCIM listing, token hint lookup, ACME,
+  the per-organization application copy), so their boundaries moved.
+- Four patches touch files that another patch also owns: `object/application.go`
+  carries integration fields, claim fields and the retained-certificate
+  carry-over; every modified file carries the notice lines.
+- The notice patch is a cross-cutting edit over the final file set, so it cannot
+  own files that earlier patches also own.
+
+Two ways forward:
+
+1. **Collapse to a smaller series, one patch per area.** Each patch owns its
+   files, notices travel with the files they annotate, and the lock lists them
+   in order. This is the cheapest to produce and the easiest to verify, but it
+   changes the "ten-patch export" that `release-policy.json` names in its
+   acceptance record, so the release notes and the acceptance entry change too.
+2. **Keep ten topic patches.** Requires re-splitting the rebased diff hunk by
+   hunk to the original topics, including splitting notices back out. Faithful
+   to the published structure, materially more work, and the result still needs
+   the same acceptance refresh because the inputs changed.
+
+Either way the acceptance fingerprint is invalidated, because the patches, the
+lock and the dependency set all changed.
+
 Database-backed Go tests cannot run here either; `go test ./object` fails in
 `thesmos_claim_configuration_test.go` because `getApplication` has no Metadata
 Store, which is the same reason the rest of the object suite is skipped.
