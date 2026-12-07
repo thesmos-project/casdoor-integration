@@ -21,7 +21,7 @@
     },
     "reviewed_by": "Codex, at the project owner's instruction on 2026-12-07: rebase of the integration to Casdoor v4.34.0 reviewed patch by patch against upstream behavior, pinned source with two patch layers over 63 files, local candidate build of v4.34.0-thesmos.1-rc.1, nine-check image smoke test including reserved claim rejection and theme persistence, Go race suites and console typecheck and build; independent production review still pending",
     "acceptance_evidence": "docs/VALIDATION.md",
-    "accepted_build_inputs_sha256": "f2c24ba6b6a5d0245ab5570937d64846253f19dba2bee2b6b7ed011d2f2aef38"
+    "accepted_build_inputs_sha256": "1766bbf4ac3d1f57738bb8008835ccd1758c3107a25385ca058c9464a0230807"
   },
   "note": "v4.15.0-thesmos.4 accepted for production and stable publication. Release candidates use the candidate policy."
 }
