@@ -5,14 +5,17 @@
 | Version | `v4.34.0-thesmos.1-rc.1` (candidate; acceptance pending) |
 | Based on | Casdoor `v4.34.0` with [two patches](PATCHES.md) |
 | Platform | `linux/amd64` |
-| Image | Built by the publish workflow; the digest is recorded here and in the README once it exists |
+| Image | `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1-rc.1`, digest `sha256:ed2e6c2e811f125978963d187dd9cb3d9fa56a81870821704d0089918b8f7a4a` (candidate; the README names the release to deploy) |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
 
 ## v4.34.0-thesmos.1-rc.1
 
 Rebases the integration from Casdoor `v4.15.0` to `v4.34.0`. The two patches
-apply to that tag and the pinned source builds; the candidate is not accepted
-and no image is published yet.
+apply to that tag and the pinned source builds. The publish workflow published
+the candidate as
+`registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1-rc.1`, digest
+`sha256:ed2e6c2e811f125978963d187dd9cb3d9fa56a81870821704d0089918b8f7a4a`,
+signed and attested; it is not accepted yet.
 
 Upstream took over five things the integration used to patch, so they are gone:
 
@@ -39,8 +42,10 @@ advisories still require, and the organization branding and toast contrast
 styles.
 
 `go build ./...`, the console build and the database-free evaluation tests pass
-on the rebased tree. Rendered sign-in pages and the Harbor Lane demonstration
-still need a running installation.
+on the rebased tree. The Harbor Lane demonstration runs on the published
+digest: its setup verifies the signature and SBOM attestation, and its 156 API
+journeys (password grant) and 203 browser journeys (sign-in with PKCE,
+per-organization branding) pass against it.
 
 ## v4.15.0-thesmos.5
 
