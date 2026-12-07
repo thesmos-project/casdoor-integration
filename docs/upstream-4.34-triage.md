@@ -102,6 +102,30 @@ tree now carries.
 
 ## Verification each comparison needs
 
+## Security patch: a design conflict, not a merge conflict
+
+`casdoor-security.patch` conflicts in `certificate/account.go` (ACME),
+`go.mod`, `go.sum`, `object/syncer.go`, `object/syncer_database.go` and
+`object/viaSSHDialer.go`. The SSH part is the one that matters:
+
+- **Upstream 4.34.0** refactored the dialers into one `dialSsh(sshUser,
+  authMethod, sshHost, sshPort, hostKey)` helper returning
+  `(*ssh.Client, observedHostKey, error)`. Its `getHostKeyCallback` accepts an
+  **empty** host key and records the key it saw, which is trust on first use.
+- **The patch** has three dial functions built on `newSshClientConfig`, and
+  `sshHostKeyConfig` **requires** a key, parses authorized_keys or known_hosts
+  lines, and restricts the offered host key algorithms. It records no observed
+  key.
+
+These are different security postures, so this is not a hunk to pick a side on.
+The resolution to implement: keep upstream's single `dialSsh` structure and its
+observed-key return, and put the patch's strict verification inside it, so an
+empty key refuses the connection instead of trusting it. That preserves
+upstream's refactor and the patch's guarantee, and leaves the rest of the
+security patch (ACME, dependency floors) to compare item by item.
+
+Nothing in the six files has been resolved yet; the checkpoint is before it.
+
 1. SCIM: run lookups by `userName`, `externalId` and `displayName`, group
    `externalId` retention, paging totals, `active` disabling and a `PUT` that
    keeps Casdoor-only state against both builds and compare results.
