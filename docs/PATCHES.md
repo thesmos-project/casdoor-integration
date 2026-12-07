@@ -154,15 +154,18 @@ SHA-256 checksums. Original Casdoor headers and authorship are preserved.
 
 | File | Changes |
 | --- | --- |
-| [Integration](../patches/casdoor-integration.patch) | SCIM, JSON claims, persistent SAML identity, redirect/client binding and retained JWT certificates. |
-| [Backend security](../patches/casdoor-security.patch) | Go, ACME and Coraza updates, exact redirect hosts, SSH host key verification and SAML regression tests. |
-| [Frontend](../patches/casdoor-frontend.patch) | Browser runtime dependencies, SheetJS distribution and the syncer SSH host key field. |
-| [Build dependencies](../patches/casdoor-build-chain.patch) | Frontend build/test dependencies. |
-| [Claim configuration](../patches/casdoor-claim-configuration.patch) | Save-time validation and selected-field application updates. |
-| [LDAP licence](../patches/casdoor-ldap-license.patch) | Author-provided MIT dependency revision. |
-| [Secure startup](../patches/casdoor-secure-startup.patch) | Bootstrap administrator password, unsafe-setting refusal, RADIUS port handling and Secure cookies behind a proxy. |
-| [Modification notices](../patches/casdoor-modification-notices.patch) | A line in each modified Casdoor source file stating that it was changed, as the Apache License 2.0 requires. |
-| [Branding](../patches/casdoor-branding.patch) | Each organization's brand on a shared application's pages, an organization footer for the console, and readable toast colours. |
-| [Claim errors](../patches/casdoor-claim-errors.patch) | Claim validation errors that name the allowed categories and types, and say when a reserved claim name needs another name. |
+| [Integration](../patches/thesmos-integration.patch) | Every backend change: SCIM and SAML behavior, JSON claims and their save-time validation and errors, persistent SAML identity, redirect and client binding, retained signing certificates, strict SSH host key verification, secure startup, RADIUS port handling, Secure cookies behind a proxy, and the licence notice in each modified Go file. |
+| [Console](../patches/thesmos-console.patch) | Every console change: runtime and build dependencies, the SheetJS distribution, locales, the syncer SSH host key field, per-organization sign-in branding and the toast contrast colours. |
+
+## Series layout
+
+The series is split by surface, backend and console, because the two parts own
+disjoint files. Earlier releases split it by topic into ten patches. Upstream
+`v4.34.0` took several of those topics over itself, so the boundaries moved:
+its SCIM filters replace the integration's listing, its token lookup already
+falls back across token types, `casbin/lego` replaces the ACME swap, and a
+shared application already returns the person's organization. What remains is
+what upstream still does not do, and the historical reasons below are kept
+because they explain why each change exists.
 
 Before deploying or upgrading, read the [release notes](RELEASE-NOTES.md).
