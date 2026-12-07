@@ -187,6 +187,28 @@ no notice, which is correct: they are no longer modified.
 `go build ./...` and `go vet` over `object`, `scim`, `certificate` and
 `controllers` pass at checkpoint `4b50c36e`.
 
+### Branding
+
+Resolved at checkpoint `9d682b31`. The tree builds, the console builds, and
+`go vet ./...` reports only upstream's existing unkeyed-fields note in
+`storage/casdoor.go`.
+
+| File | Resolution |
+|---|---|
+| `controllers/application.go` | Upstream's mechanism is kept: a shared application returns the signed-in person's organization as `OrganizationObj`, from `GetOrganizationByUser`. The patch's per-organization application copy (`admin/<name>-org-<owner>`) is dropped as superseded. |
+| `web/src/components/auth/AuthLayout.tsx` | Upstream's redesigned markup and logo sizing are kept; the patch's richer `alt` fallback (`title` before `displayName`) is applied to both images. |
+| `web/src/components/layout/AppLayout.tsx` | Upstream's footer is kept, including `getSafeHtml(footerHtml, false)`. The patch's version rendered the organization footer without sanitising it, so taking it would have been a regression. |
+| `web/src/index.css` | Both are kept: upstream's editions block, then the patch's toast text colours, which fix contrast below the 4.5:1 that WCAG 2.2 AA asks for. |
+
+Visual verification of the sign-in pages per organization is still owed: it
+needs a running Casdoor with a database and a browser, which this environment
+does not provide. The console build proves the components compile, not that
+each organization's brand renders correctly.
+
+Database-backed Go tests cannot run here either; `go test ./object` fails in
+`thesmos_claim_configuration_test.go` because `getApplication` has no Metadata
+Store, which is the same reason the rest of the object suite is skipped.
+
 The series must be rebased in its own order, not patch by patch:
 `casdoor-claim-configuration.patch` calls `isProtectedCustomClaim`, which
 `casdoor-integration.patch` defines. Applying the claim patch alone compiles
