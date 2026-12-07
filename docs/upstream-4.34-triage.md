@@ -7,55 +7,74 @@ Delete this file before the next release once the series is rebased.
 
 ## Method
 
-Cloned upstream at the tag, then applied the ten patches from
-`upstream.lock.json` in order with `git apply --check`. All ten fail. Because
-the series is ordered and cumulative, a failure early in the list invalidates
-the context of the patches after it, so a failing patch does not by itself show
-that upstream replaced it.
+Each patch was applied on its own to a clean `v4.34.0` tree with
+`git apply --3way`, then the tree was reset. Applying the series cumulatively
+is not informative yet: the first conflict removes paths from the index, so
+every later patch fails with "does not exist in index" whether or not it is
+sound.
 
 Removal rule, set by the project owner: a patch is removed only after upstream
-is shown to answer the same way the patch made it answer. Presence of a
-similarly named field or feature is not evidence.
+is shown to answer the same way the patch made it answer. A similarly named
+field or feature is not evidence.
 
-## What upstream now contains
+## Conflict map against v4.34.0
 
-| Patch | Applies | Upstream equivalent | Evidence |
-|---|---|---|---|
-| `casdoor-integration.patch` | no | partial | SCIM exists upstream (`object/syncer_scim.go` carries `externalId` and `displayName`); `usePersistentSamlNameId` appears in no upstream file |
-| `casdoor-security.patch` | no | partial | upstream dependencies moved; ACME and SAML areas changed, comparison not done |
-| `casdoor-frontend.patch` | no | partial | upstream `web/package.json` pins `xlsx` `^0.18.5`, the official-distribution release the patch introduced |
-| `casdoor-build-chain.patch` | no | n/a | `web/package.json` and `web/yarn.lock` diverged; rebase only |
-| `casdoor-claim-configuration.patch` | no | no | upstream `TokenFields []string` (`object/application.go:187`) is a field whitelist, not the structured `tokenFields`/`tokenAttributes` emission; `object/thesmos_claim_configuration.go` has no upstream counterpart |
-| `casdoor-claim-errors.patch` | no | no | depends on the configuration patch |
-| `casdoor-ldap-license.patch` | no | unknown | `go.mod`/`go.sum` context moved; licence inventory needs a fresh check |
-| `casdoor-secure-startup.patch` | no | partial | upstream has `initAdminPassword` in the Helm chart and manifests; it has no `ApplySecureStartup`, `SecureCookieFilter` or unsafe-setting refusal |
-| `casdoor-modification-notices.patch` | no | n/a | licence notices for modified files; regenerate against the new file set |
-| `casdoor-branding.patch` | no | no | upstream redesigned the sign-in pages in v4.25; the branding patch targets the previous components |
+| Patch | Conflicted files | Files |
+|---|---|---|
+| `casdoor-ldap-license.patch` | 0 | applies as-is |
+| `casdoor-secure-startup.patch` | 1 | `main.go` |
+| `casdoor-build-chain.patch` | 2 | `web/package.json`, `web/yarn.lock` |
+| `casdoor-claim-configuration.patch` | 2 | `object/init_data.go`, `object/token_jwt.go` |
+| `casdoor-frontend.patch` | 4 | locales, `web/src/pages/SyncerEditPage.tsx`, `web/yarn.lock` |
+| `casdoor-branding.patch` | 4 | `controllers/application.go`, `AuthLayout.tsx`, `AppLayout.tsx`, `index.css` |
+| `casdoor-security.patch` | 6 | `certificate/account.go`, `go.mod`, `go.sum`, `object/syncer*.go` |
+| `casdoor-integration.patch` | 11 | `controllers/token.go`, `object/application.go`, `object/saml_idp.go`, `object/token*.go` |
+| `casdoor-modification-notices.patch` | 26 | licence headers across the modified file set |
+| `casdoor-claim-errors.patch` | depends on claim configuration | `object/thesmos_claim_configuration.go` |
 
-## Consequences for the rebase
+## Rebased so far
 
-- **Keep, and rework:** claim configuration and claim errors (same field name,
-  different feature), secure startup (upstream covers only the initial
-  administrator password), branding (upstream replaced the components the patch
-  styles), modification notices.
-- **Keep, unchanged in intent:** persistent SAML NameID, which upstream still
-  does not implement.
-- **Compare before keeping or dropping:** SCIM behavior, the security patch's
-  dependency and ACME changes, and the SheetJS pin.
+`casdoor-secure-startup.patch` applies to `v4.34.0` with one resolution in
+`main.go`: upstream added `routers.TracingFilter` and
+`routers.ForwardAuthFilter` where the patch inserts `routers.SecureCookieFilter`
+for `sessionCookieSecure`. Keeping all three resolves it. `gofmt` is clean and
+`go build ./object ./routers ./radius .` succeeds.
+
+## Upstream equivalents, checked
+
+| Area | Upstream state | Verdict |
+|---|---|---|
+| Initial administrator password | `object/init.go` reads the password when it creates `built-in/admin` | **not equivalent.** It sets the password at creation; it does not refuse unsafe settings, require a password file, or mark cookies Secure. Keep `ApplySecureStartup`, `SecureCookieFilter` and the refusal logic. |
+| Structured token claims | `TokenFields []string` is a field whitelist (`object/application.go:187`) | **not equivalent.** The patch emits structured `tokenFields`/`tokenAttributes` objects with protected names, duplicate rejection and 64-field limits. Keep. |
+| Persistent SAML NameID | `usePersistentSamlNameId` in no upstream file | **absent.** Keep unchanged. |
+| Sign-in branding | pages redesigned in v4.25 | **superseded base.** Re-port the theme onto the new components. |
+| SCIM | `object/syncer_scim.go` carries `externalId` and `displayName` | **unproven.** Compare lookups, paging totals, `active` and `PUT` behavior before deciding. |
+| Security patch (dependencies, ACME, SAML) | dependencies and ACME area moved | **unproven.** Compare `go.mod` deltas and ACME behavior. |
+| SheetJS | `web/package.json` pins `xlsx` `^0.18.5` | **unproven.** Compare the resolved version and distribution. |
 
 ## Verification each comparison needs
 
-1. SCIM: run the existing lookups and updates by `userName`, `externalId` and
-   `displayName`, group `externalId` retention, paging totals, `active`
-   disabling and a `PUT` that keeps Casdoor-only state, against upstream, and
-   compare results with the patch applied to v4.15.0.
+1. SCIM: run lookups by `userName`, `externalId` and `displayName`, group
+   `externalId` retention, paging totals, `active` disabling and a `PUT` that
+   keeps Casdoor-only state against both builds and compare results.
 2. Claims: emit the same token for a fixed user and application under both
    implementations, including the 64-field limit, protected names, duplicate
    rejection and object-valued attributes.
-3. Secure startup: confirm the initial administrator password behavior matches,
+3. Secure startup: confirm the creation-time password behavior matches upstream,
    then keep the cookie filter and the refusal of unsafe settings.
 4. SheetJS: compare the resolved version and the distribution the lockfile
    records.
 5. Branding: port the theme onto the redesigned sign-in components and compare
    rendered sign-in pages, per organization.
+
+## Order for the remaining rebase
+
+1. `casdoor-ldap-license.patch`: keep as-is.
+2. `casdoor-build-chain.patch`, `casdoor-frontend.patch`: re-resolve the lockfile.
+3. `casdoor-claim-configuration.patch` and `casdoor-claim-errors.patch`: merge the
+   field definition with upstream's `TokenFields`, then run the token comparison.
+4. `casdoor-integration.patch`: SCIM and SAML first, with the comparison above.
+5. `casdoor-security.patch`: dependency and ACME comparison.
+6. `casdoor-modification-notices.patch`: regenerate against the final file set.
+7. `casdoor-branding.patch`: last, on the redesigned components.
 
