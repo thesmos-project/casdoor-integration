@@ -241,5 +241,17 @@
         "original_path": "README.md"
       }
     ]
+  },
+  "go:github.com/altcha-org/altcha-lib-go/v2@v2.4.1": {
+    "files": [
+      {
+        "path": "licenses/recovered/altcha-lib-go-v2.4.1-LICENSE.txt",
+        "sha256": "acf2b86dd7e2f5810c27d2f1c83a5bb4677d56b95249988586014fb2e818a695",
+        "source": "https://raw.githubusercontent.com/altcha-org/altcha-lib-go/76496e30b0f12922b8fc3a080eb986fb01e95f49/LICENSE.txt",
+        "repository": "altcha-org/altcha-lib-go",
+        "commit": "76496e30b0f12922b8fc3a080eb986fb01e95f49",
+        "original_path": "LICENSE.txt"
+      }
+    ]
   }
 }
