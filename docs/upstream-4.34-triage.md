@@ -126,6 +126,35 @@ security patch (ACME, dependency floors) to compare item by item.
 
 Nothing in the six files has been resolved yet; the checkpoint is before it.
 
+### Resolved
+
+`object/viaSSHDialer.go` keeps upstream's single `dialSsh` helper and its
+observed-key return, with the patch's check inside: `parseSshHostKeys` requires
+at least one configured key, accepts authorized_keys or known_hosts lines, and
+`sshHostKeyCheck` restricts the offered algorithms. An empty key now refuses
+the connection instead of trusting it.
+
+`object/syncer.go` keeps `SshHostKey` as `text`, because the strict check
+accepts several key lines. `object/syncer_database.go` keeps upstream's
+three-value dial results and its organization-or-owner certificate lookup.
+
+The ACME swap is **superseded**: upstream moved to `github.com/casbin/lego`, a
+maintained fork, so `certificate/account.go`, `object/site_cert_account.go`,
+`object/site_cert_http.go` and `certificate/dns.go` were restored to upstream
+and the patch's ACME test was removed with the implementation it tested. The
+patch's ACME proxy support is the one capability lost; note it for the next
+security review.
+
+`go.mod` and `go.sum` keep upstream's dependency set: upstream is at or above
+every floor the patch raised, and `go mod tidy` regenerated the sums.
+`object/thesmos_saml_security_test.go` now calls the exported
+`GetOriginFromHost`, and `object/thesmos_ssh_host_key_test.go` uses the
+three-value dial results.
+
+`go build ./...`, `go vet` over `certificate`, `object`, `scim` and
+`controllers`, `go test ./scim/...` and `go test ./object -run TestEvaluation`
+all pass. The evaluation tests cover SAML trust and the SSH host key check.
+
 1. SCIM: run lookups by `userName`, `externalId` and `displayName`, group
    `externalId` retention, paging totals, `active` disabling and a `PUT` that
    keeps Casdoor-only state against both builds and compare results.
