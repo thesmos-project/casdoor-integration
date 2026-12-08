@@ -8,6 +8,35 @@
 | Image | `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1`, digest `sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19` |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
 
+## v4.34.0-thesmos.2 (unreleased)
+
+Fixes case-insensitive SCIM filtering on PostgreSQL. Live SAML and SCIM
+acceptance against Thesmos Enterprise and Community on `v4.34.0-thesmos.1`
+found that upstream `v4.34.0`'s SCIM filter implementation compared `userName`
+and `displayName` case-sensitively on PostgreSQL, leaving the integration's
+earlier `scim/list_filter.go` helper unused.
+
+- **Case-insensitive `userName` and `displayName` SCIM filters.** `scim/filter.go`
+  now compares `userName` and `displayName` with `LOWER(...)` (matching
+  RFC 7643 and using the PostgreSQL expression indexes documented in
+  [lookup fields](CONFIGURATION.md#lookup-fields)), while keeping `externalId`
+  case-exact.
+- **Dead code removed and unit tests updated.** Removes unused
+  `scim/list_filter.go` and updates `scim/thesmos_integration_test.go` to test
+  the live `filterToCond` path directly.
+
+Built locally and verified against Thesmos Enterprise and Community over TLS:
+`smoke-image.py` (9/9), live SCIM filter checks for case-insensitive `userName`
+and group `displayName` plus `400 invalidFilter` on unknown attributes (7/7),
+`protocols.py` (OIDC, Casdoor SCIM, Thesmos SCIM, JWT claim profiles and login
+batch; 76/77, with the one remaining check expecting `co` to be rejected while
+upstream `v4.34.0` now supports `co`), `browser.cjs` (12/12: SAML signed
+assertions, dual response and assertion signatures, replay, tamper and
+cross-browser rejection, and OIDC browser sign-in), and `scim-sync.cjs` (28/28:
+automatic bidirectional SCIM sync, persistent SAML NameID sessions, offboarding,
+reactivation, deletion and same-name replacement). Awaiting maintainer approval
+to publish.
+
 ## v4.34.0-thesmos.1
 
 Published stable: `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1`,
@@ -208,9 +237,13 @@ source coverage check of the [image contents](DISTRIBUTION.md), and the
 `v4.15.0-thesmos.5`, rollback, key rotation, backup restore, HTTPS, Kubernetes
 on k3s and capacity. OIDC sign-in was tested with Thesmos over TLS in the Harbor
 Lane demonstration: its API journeys with the password grant and its browser
-journeys with PKCE and per-organization sign-in pages. SAML and SCIM are covered
-by the integration's regression tests; they were not rerun against a Thesmos
-stack for `v4.34.0`. The project owner accepted the release;
+journeys with PKCE and per-organization sign-in pages. SAML and SCIM were rerun
+live against Thesmos Enterprise and Community for `v4.34.0-thesmos.2` (built
+locally, awaiting publication approval): signed SAML assertions, dual
+signatures, replay/tamper/cross-browser rejection, persistent NameIDs,
+case-insensitive `userName` and `displayName` SCIM filters, and automatic
+bidirectional SCIM provisioning and offboarding all passed. The project owner
+accepted `v4.34.0-thesmos.1`;
 [release-policy.json](../release-policy.json) records the acceptance and the
 exact build inputs. [Maintenance](../MAINTENANCE.md) describes the release
 process.

@@ -4372,6 +4372,91 @@ index 00000000..2dbf2cbf
 +		t.Fatalf("session cookie is not Secure: %v", recorder.Header().Values("Set-Cookie"))
 +	}
 +}
+diff --git a/scim/filter.go b/scim/filter.go
+index 81616361..34a57dcc 100644
+--- a/scim/filter.go
++++ b/scim/filter.go
+@@ -1,5 +1,7 @@
+ // Copyright 2026 The Casdoor Authors. All Rights Reserved.
+ //
++// Modified by the Thesmos integration contributors in 2026. See https://github.com/thesmos-project/casdoor-integration/blob/main/docs/PATCHES.md
++//
+ // Licensed under the Apache License, Version 2.0 (the "License");
+ // you may not use this file except in compliance with the License.
+ // You may obtain a copy of the License at
+@@ -53,6 +55,11 @@ var groupFilterColumns = map[string]string{
+ 	"organization": "owner",
+ }
+ 
++var caseInsensitiveFilterAttributes = map[string]bool{
++	"username":    true,
++	"displayname": true,
++}
++
+ var (
+ 	condFalse   = builder.Expr("1=0")
+ 	likeEscaper = strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
+@@ -105,7 +112,7 @@ func filterToCond(expr filter.Expression, parent *filter.AttributePath, attrCond
+ 	}
+ }
+ 
+-func compareColumn(column string, op filter.CompareOperator, value interface{}) (builder.Cond, error) {
++func compareColumn(column string, op filter.CompareOperator, value interface{}, caseInsensitive bool) (builder.Cond, error) {
+ 	if op == filter.PR {
+ 		return builder.And(builder.NotNull{column}, builder.Neq{column: ""}), nil
+ 	}
+@@ -115,6 +122,33 @@ func compareColumn(column string, op filter.CompareOperator, value interface{})
+ 		return nil, newFilterError("the attribute for the column: " + column + " can only be compared with a string")
+ 	}
+ 
++	if caseInsensitive {
++		lowerCol := "LOWER(" + column + ")"
++		lowerVal := strings.ToLower(s)
++		switch op {
++		case filter.EQ:
++			return builder.Expr(lowerCol+" = ?", lowerVal), nil
++		case filter.NE:
++			return builder.Expr(lowerCol+" <> ?", lowerVal), nil
++		case filter.CO:
++			return builder.Expr(lowerCol+" LIKE ? ESCAPE '!'", "%"+likeEscaper.Replace(lowerVal)+"%"), nil
++		case filter.SW:
++			return builder.Expr(lowerCol+" LIKE ? ESCAPE '!'", likeEscaper.Replace(lowerVal)+"%"), nil
++		case filter.EW:
++			return builder.Expr(lowerCol+" LIKE ? ESCAPE '!'", "%"+likeEscaper.Replace(lowerVal)), nil
++		case filter.GT:
++			return builder.Expr(lowerCol+" > ?", lowerVal), nil
++		case filter.GE:
++			return builder.Expr(lowerCol+" >= ?", lowerVal), nil
++		case filter.LT:
++			return builder.Expr(lowerCol+" < ?", lowerVal), nil
++		case filter.LE:
++			return builder.Expr(lowerCol+" <= ?", lowerVal), nil
++		default:
++			return nil, newFilterError("the operator: " + string(op) + " is not supported")
++		}
++	}
++
+ 	switch op {
+ 	case filter.EQ:
+ 		return builder.Eq{column: s}, nil
+@@ -144,7 +178,7 @@ func userFilterCond(path string, op filter.CompareOperator, value interface{}) (
+ 	if !ok {
+ 		return nil, newFilterError("filtering users by the attribute: " + path + " is not supported")
+ 	}
+-	return compareColumn(column, op, value)
++	return compareColumn(column, op, value, caseInsensitiveFilterAttributes[path])
+ }
+ 
+ func groupFilterCond(path string, op filter.CompareOperator, value interface{}) (builder.Cond, error) {
+@@ -167,7 +201,7 @@ func groupFilterCond(path string, op filter.CompareOperator, value interface{})
+ 	if !ok {
+ 		return nil, newFilterError("filtering groups by the attribute: " + path + " is not supported")
+ 	}
+-	return compareColumn(column, op, value)
++	return compareColumn(column, op, value, caseInsensitiveFilterAttributes[path])
+ }
+ 
+ // memberCond matches the groups of the user with the SCIM id.
 diff --git a/scim/group_handler.go b/scim/group_handler.go
 index c2bc1a72..09299ce8 100644
 --- a/scim/group_handler.go
@@ -4438,69 +4523,6 @@ index c2bc1a72..09299ce8 100644
  	}, nil
  }
  
-diff --git a/scim/list_filter.go b/scim/list_filter.go
-new file mode 100644
-index 00000000..7007905f
---- /dev/null
-+++ b/scim/list_filter.go
-@@ -0,0 +1,57 @@
-+// Copyright 2026 The Thesmos integration contributors.
-+// Modified for the Thesmos integration evaluation, 2026-10-05.
-+//
-+// Licensed under the Apache License, Version 2.0 (the "License");
-+// you may not use this file except in compliance with the License.
-+// You may obtain a copy of the License at
-+//
-+//      http://www.apache.org/licenses/LICENSE-2.0
-+//
-+// Unless required by applicable law or agreed to in writing, software
-+// distributed under the License is distributed on an "AS IS" BASIS,
-+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+// See the License for the specific language governing permissions and
-+// limitations under the License.
-+
-+package scim
-+
-+import (
-+	"strings"
-+
-+	"github.com/casdoor/casdoor/object"
-+	"github.com/elimity-com/scim/errors"
-+	"github.com/scim2/filter-parser/v2"
-+	"github.com/xorm-io/xorm"
-+)
-+
-+// Only supported equality expressions reach SQL; unsupported filters fail closed.
-+func listFilter(exp filter.Expression, schemaURI string, columns map[string]string) (string, string, error) {
-+	if exp == nil {
-+		return "", "", nil
-+	}
-+	attr, ok := exp.(*filter.AttributeExpression)
-+	if !ok || attr.Operator != filter.EQ || attr.AttributePath.SubAttribute != nil {
-+		return "", "", errors.ScimErrorInvalidFilter
-+	}
-+	uri := attr.AttributePath.URI()
-+	if uri != "" && !strings.EqualFold(uri, schemaURI) {
-+		return "", "", errors.ScimErrorInvalidFilter
-+	}
-+	column, ok := columns[strings.ToLower(attr.AttributePath.AttributeName)]
-+	value, isString := attr.CompareValue.(string)
-+	if !ok || !isString {
-+		return "", "", errors.ScimErrorInvalidFilter
-+	}
-+	if strings.HasPrefix(column, "LOWER(") {
-+		value = strings.ToLower(value)
-+	}
-+	return column, value, nil
-+}
-+
-+func listSession(organization, column, value string) *xorm.Session {
-+	session := object.GetSession(organization, -1, -1, "", "", "name", "ascend").Asc("owner")
-+	if column != "" {
-+		session = session.And(column+" = ?", value)
-+	}
-+	return session
-+}
 diff --git a/scim/server.go b/scim/server.go
 index 246edb9b..d3e99afc 100644
 --- a/scim/server.go
@@ -4533,10 +4555,10 @@ index 246edb9b..d3e99afc 100644
  		Name:        optional.NewString("User"),
 diff --git a/scim/thesmos_integration_test.go b/scim/thesmos_integration_test.go
 new file mode 100644
-index 00000000..67b247e3
+index 00000000..905db2fc
 --- /dev/null
 +++ b/scim/thesmos_integration_test.go
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,129 @@
 +// Copyright 2026 The Thesmos integration contributors.
 +// Modified for the Thesmos integration evaluation, 2026-10-05.
 +//
@@ -4555,11 +4577,13 @@ index 00000000..67b247e3
 +package scim
 +
 +import (
++	"testing"
++
 +	"github.com/casdoor/casdoor/object"
 +	"github.com/casdoor/casdoor/util"
 +	"github.com/elimity-com/scim"
 +	"github.com/scim2/filter-parser/v2"
-+	"testing"
++	"github.com/xorm-io/builder"
 +)
 +
 +func TestEvaluationActiveMapping(t *testing.T) {
@@ -4585,26 +4609,39 @@ index 00000000..67b247e3
 +func TestEvaluationSCIMFilter(t *testing.T) {
 +	for _, tc := range []struct {
 +		input     string
++		attrCond  attributeCond
 +		supported bool
++		wantSQL   string
++		wantArg   string
 +	}{
-+		{`userName eq "reader"`, true},
-+		{`USERNAME eq "READER"`, true},
-+		{`userName eq "x' OR 1=1 --"`, true},
-+		{`userName co "reader"`, false},
-+		{`userName eq "reader" or userName eq "admin"`, false},
-+		{`active eq false`, false},
-+		{`urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:userName eq "reader"`, false},
++		{`userName eq "reader"`, userFilterCond, true, `LOWER(name) = ?`, `reader`},
++		{`USERNAME eq "READER"`, userFilterCond, true, `LOWER(name) = ?`, `reader`},
++		{`userName co "Read_1%"`, userFilterCond, true, `LOWER(name) LIKE ? ESCAPE '!'`, `%read!_1!%%`},
++		{`userName eq "x' OR 1=1 --"`, userFilterCond, true, `LOWER(name) = ?`, `x' or 1=1 --`},
++		{`externalId eq "Ext-1"`, userFilterCond, true, `external_id=?`, `Ext-1`},
++		{`displayName eq "Reviewers"`, userFilterCond, true, `LOWER(display_name) = ?`, `reviewers`},
++		{`displayName eq "Reviewers"`, groupFilterCond, true, `LOWER(display_name) = ?`, `reviewers`},
++		{`active eq false`, userFilterCond, false, ``, ``},
++		{`bogusAttr eq "x"`, userFilterCond, false, ``, ``},
++		{`bogusAttr eq "x"`, groupFilterCond, false, ``, ``},
 +	} {
 +		exp, err := filter.ParseFilter([]byte(tc.input))
 +		if err != nil {
 +			t.Fatal(err)
 +		}
-+		column, value, err := listFilter(exp, "urn:ietf:params:scim:schemas:core:2.0:User", map[string]string{"username": "LOWER(name)"})
++		cond, err := filterToCond(exp, nil, tc.attrCond)
 +		if (err == nil) != tc.supported {
 +			t.Fatalf("unexpected filter support for %s: %v", tc.input, err)
 +		}
-+		if tc.supported && (column != "LOWER(name)" || value == "") {
-+			t.Fatal("incorrect filter translation")
++		if !tc.supported {
++			continue
++		}
++		sql, args, err := builder.ToSQL(cond)
++		if err != nil {
++			t.Fatalf("ToSQL failed for %s: %v", tc.input, err)
++		}
++		if sql != tc.wantSQL || len(args) != 1 || args[0] != tc.wantArg {
++			t.Fatalf("filter %s produced (%q, %v), want (%q, [%q])", tc.input, sql, args, tc.wantSQL, tc.wantArg)
 +		}
 +	}
 +}

@@ -1,6 +1,6 @@
 {
-  "production_ready": true,
-  "registry_publication_approved": true,
+  "production_ready": false,
+  "registry_publication_approved": false,
   "required_acceptance": {
     "security_review": true,
     "dependency_and_asset_licensing": true,
@@ -23,5 +23,5 @@
     "acceptance_evidence": "docs/VALIDATION.md",
     "accepted_build_inputs_sha256": "8d51760af6db1f1d850e7bcdf42018ba1f5f0d2567201b3e912f5367a5e5b122"
   },
-  "note": "v4.34.0-thesmos.1 accepted for production and stable publication. Release candidates use the candidate policy."
+  "note": "v4.34.0-thesmos.2 fixes case-insensitive SCIM filters on PostgreSQL and passed local live SAML, SCIM, OIDC and smoke acceptance; awaiting project owner approval for stable publication. Release candidates use the candidate policy."
 }

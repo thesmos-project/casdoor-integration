@@ -55,13 +55,15 @@ changes are handled.
 
 ### Lookup fields
 
-Users accept single string equality filters on `userName` and `externalId`.
-Groups accept them on `displayName`. Pagination reports the matching total,
-with a service-provider maximum of 100 results per page.
+Users accept SCIM filters on `userName`, `externalId`, `displayName` and other
+mapped user attributes; groups accept them on `displayName` and `members`.
+Pagination reports the matching total, with a service-provider maximum of 100
+results per page.
 
-`userName` and `displayName` match case-insensitively. On PostgreSQL, add
-expression indexes for large directories so these lookups avoid full scans
-(table names shown for the default empty `tableNamePrefix`):
+`userName` and `displayName` match case-insensitively, while `externalId`
+matches case-sensitively. On PostgreSQL, add expression indexes for large
+directories so these lookups avoid full scans (table names shown for the default
+empty `tableNamePrefix`):
 
 ```sql
 CREATE INDEX user_lower_name ON "user" (LOWER(name));
