@@ -5,10 +5,15 @@
 | Version | `v4.34.0-thesmos.1` (stable) |
 | Based on | Casdoor `v4.34.0` with [two patches](PATCHES.md) |
 | Platform | `linux/amd64` |
-| Image | Built by the publish workflow; the digest is recorded here and in the README once it exists |
+| Image | `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1`, digest `sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19` |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
 
 ## v4.34.0-thesmos.1
+
+Published stable: `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1`,
+digest `sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19`,
+signed and attested by the publish workflow; the pulled digest passed the image
+smoke test and the capacity test (22 connections, no failed request).
 
 The first stable release on Casdoor `v4.34.0`. It contains rc.2's pool limit
 and the dependency updates the [security review](SECURITY-REVIEW.md) of

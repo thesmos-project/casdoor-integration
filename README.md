@@ -1,6 +1,6 @@
 # Casdoor integration build
 
-A patched build of [Casdoor](https://github.com/casdoor/casdoor) `v4.15.0` for
+A patched build of [Casdoor](https://github.com/casdoor/casdoor) `v4.34.0` for
 OIDC and SAML sign-in, SCIM provisioning of users and groups, and structured JWT
 claims. This repository contains the patches, the image builder, and Compose and
 Kubernetes recipes.
@@ -10,13 +10,13 @@ contributors; their authorship, licences and notices are kept.
 
 ## Deploy
 
-The current release is `v4.15.0-thesmos.5` for `linux/amd64`:
+The current release is `v4.34.0-thesmos.1` for `linux/amd64`:
 
 ```text
-registry.thesmos.dev/thesmos/casdoor@sha256:edb3af265134c25ff1b0d209ab214b5269f865a1c706f602e83d8f7a0155a59c
+registry.thesmos.dev/thesmos/casdoor@sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19
 ```
 
-The tag `v4.15.0-thesmos.5` points to the same image. Deploy by digest so the
+The tag `v4.34.0-thesmos.1` points to the same image. Deploy by digest so the
 image cannot change under you.
 
 1. [Verify the image signature and SBOM](docs/REGISTRY.md#verify-a-published-image)
