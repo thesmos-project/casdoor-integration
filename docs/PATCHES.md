@@ -94,7 +94,10 @@ random public UDP port. The image enables these checks with `secureStartup=true`
 The same patch adds `dbMaxOpenConns` to limit the database connection pool, and
 keeps the built-in policy adapters on two connections each. Without a limit,
 16 concurrent clients exhausted a PostgreSQL server's connections, which would
-also block other applications sharing it.
+also block other applications sharing it. Casdoor `v4.34.0` adds site-wide pool
+settings, edited in the console and reapplied every minute; their default of
+`0` removed the limit. The patch keeps `dbMaxOpenConns` as their ceiling: they
+can lower the pool, never raise or remove it.
 See [secure startup](CONFIGURATION.md#initial-administrator-and-secure-startup).
 
 Behind an HTTPS proxy, Casdoor sends its session cookie without `Secure`, because

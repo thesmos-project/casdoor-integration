@@ -19,9 +19,9 @@
       "source_and_patch_provenance": true,
       "build_and_runtime_smoke": true
     },
-    "reviewed_by": "Codex, at the project owner's instruction on 2026-12-07: rebase of the integration to Casdoor v4.34.0 reviewed patch by patch against upstream behavior, pinned source with two patch layers over 63 files, local candidate build of v4.34.0-thesmos.1-rc.1, nine-check image smoke test including reserved claim rejection and theme persistence, Go race suites and console typecheck and build; independent production review still pending",
+    "reviewed_by": "Codex, at the project owner's instruction on 2026-12-08: v4.34.0-thesmos.1-rc.2 keeps dbMaxOpenConns as the ceiling of the site-wide pool settings Casdoor v4.34.0 added, after rc.1 failed the recipe capacity check on a local host (40 and 42 connections against 24). The local rc.2 build passed that check twice with 22 connections and no failed request, and its pool-limit unit test passes; rc.1 passed every CI acceptance suite (recipe, upgrade, HTTPS, Kubernetes, capacity) and the Harbor Lane journeys. Independent production review still pending",
     "acceptance_evidence": "docs/VALIDATION.md",
-    "accepted_build_inputs_sha256": "a73ddb185eb530af8ce42925da4b7a7a5ed7dc3f23a8185367f617513bebf4aa"
+    "accepted_build_inputs_sha256": "8d51760af6db1f1d850e7bcdf42018ba1f5f0d2567201b3e912f5367a5e5b122"
   },
   "note": "v4.15.0-thesmos.4 accepted for production and stable publication. Release candidates use the candidate policy."
 }

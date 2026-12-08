@@ -107,7 +107,9 @@ storage provider works too. Run one Casdoor instance per database; see
 [storage and scaling](../recipes/kubernetes/README.md#storage-and-scaling).
 
 `dbMaxOpenConns` limits the database pool (`20` in the image). Built-in policy
-adapters add at most two connections each.
+adapters add at most two connections each. The pool settings in the console's
+site-wide **Setting** can lower this limit but never raise or remove it: an
+empty or larger value keeps `dbMaxOpenConns`.
 
 Behind an HTTPS proxy or Ingress, set `sessionCookieSecure = true` (or the
 environment variable `sessionCookieSecure=true`). Casdoor receives plain HTTP from
