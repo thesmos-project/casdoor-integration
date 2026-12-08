@@ -145,6 +145,12 @@ firewall library, and use the maintained `go-acme/lego` ACME implementation.
 Frontend changes update runtime/build dependencies and use the official SheetJS
 distribution. Related regression tests are included.
 
+For `v4.34.0` the backend patch also raises OpenTelemetry to 1.47.0, go-jose to
+4.1.6, gosaml2 to 0.12.0 and gorilla/websocket to the revision that fixes its mask
+key, and the console patch raises DOMPurify to 3.5, React Router to 7.18.5, Vite
+to 6.4.4 and cross-spawn to 7.1.1, each for an advisory the
+[security review](SECURITY-REVIEW.md) lists.
+
 The LDAP message library uses its author's MIT revision
 [`8d785c64d1c87d6fa9c95591edf9d8abc603a34c`](https://github.com/lor00x/goldap/commit/8d785c64d1c87d6fa9c95591edf9d8abc603a34c).
 Only its licence changed from the previously pinned revision. The original

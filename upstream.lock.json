@@ -6,12 +6,12 @@
   "patches": [
     {
       "path": "patches/thesmos-integration.patch",
-      "sha256": "1fc63f259174ed4c0b1a9f698a0ae68c3d13a3eedfb72f5487310a546d199f02",
+      "sha256": "3361537e50a514722f854fbf762972bd5592957089dc49319977e6898a172f92",
       "purpose": "SCIM and SAML integration, JSON claims, retained signing keys, redirect and client binding, strict SSH host key verification, secure startup and the license notices for the modified Go files."
     },
     {
       "path": "patches/thesmos-console.patch",
-      "sha256": "801419447fa23ee70d5a5c58ccbf4ec17b7ecbea80ae1229794aac295cef21e3",
+      "sha256": "5c392bd99739c36777a7d3e2d8610053e51c877c7c9e01047c3bc4ba9941b10f",
       "purpose": "Console dependencies, locales, the SSH host key field and the organization branding and toast contrast styles."
     }
   ]

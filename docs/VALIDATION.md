@@ -28,14 +28,16 @@ one CPU, `dbMaxOpenConns=20`, PostgreSQL 16 with TLS on the same host:
 
 | Workload | Requests/s | p95 latency | Errors |
 | --- | --- | --- | --- |
-| Password sign-in (bcrypt) | 15 | 1.7 s | 0 |
-| Client-credentials token | 50 | 0.53 s | 0 |
-| Introspection | 152 | 172 ms | 0 |
-| Discovery and JWKS | 308 | 66 ms | 0 |
+| Password sign-in (bcrypt) | 16 | 1.2 s | 0 |
+| Client-credentials token | 55 | 0.42 s | 0 |
+| Introspection | 174 | 147 ms | 0 |
+| Discovery and JWKS | 171 | 115 ms | 0 |
 
-Peak memory was 73 MiB and peak database connections 22. Figures depend on the
-host CPU; CI reruns the test and fails on errors, an out-of-memory kill, a
-restart, memory above 80% of the limit or more than 24 connections.
+Measured for `v4.34.0-thesmos.1`. Peak memory was 48 MiB and peak database
+connections 22. Discovery and JWKS answer at about two thirds of the
+`v4.15.0` rate on the same host. Figures depend on the host CPU; CI reruns the
+test and fails on errors, an out-of-memory kill, a restart, memory above 80% of
+the limit or more than 24 connections.
 
 The smoke test uses a disposable SQLite database; the recipe tests use
 PostgreSQL over TLS. OIDC, SAML and SCIM with a complete Thesmos stack are tested

@@ -2,11 +2,31 @@
 
 | Item | Value |
 | --- | --- |
-| Version | `v4.34.0-thesmos.1-rc.2` (candidate; acceptance pending) |
+| Version | `v4.34.0-thesmos.1` (stable) |
 | Based on | Casdoor `v4.34.0` with [two patches](PATCHES.md) |
 | Platform | `linux/amd64` |
-| Image | Built by the publish workflow; the digest is recorded here once it exists (candidate; the README names the release to deploy) |
+| Image | Built by the publish workflow; the digest is recorded here and in the README once it exists |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
+
+## v4.34.0-thesmos.1
+
+The first stable release on Casdoor `v4.34.0`. It contains rc.2's pool limit
+and the dependency updates the [security review](SECURITY-REVIEW.md) of
+`v4.34.0` called for:
+
+- **Go:** gosaml2 0.12.0 (an unauthenticated panic when decrypting an
+  assertion), go-jose 4.1.6, OpenTelemetry 1.47.0 and the fixed
+  gorilla/websocket; built with Go 1.27.4.
+- **Runtime image:** Alpine 3.24.4, with BusyBox 1.37.0-r32 and OpenSSL 3.5.10.
+- **Console:** DOMPurify 3.5.1 and React Router 7.18.5; Vite 6.4.4 and
+  cross-spawn 7.1.1 for the build.
+
+Trivy reports no vulnerable OS package and two module-level findings in the
+binary that Casdoor does not call; the review explains both.
+
+Upgrade from `v4.15.0-thesmos.5` by changing the image digest. Read the
+changes listed under rc.1 below first: upstream now owns five things the
+integration used to patch, and the ACME client no longer goes through a proxy.
 
 ## v4.34.0-thesmos.1-rc.2
 
@@ -179,9 +199,13 @@ deployment before you switch.
 
 This release passed the [security review](SECURITY-REVIEW.md), the licence and
 source coverage check of the [image contents](DISTRIBUTION.md), and the
-[automated tests](VALIDATION.md): secure startup, MFA and recovery, upgrade,
-rollback, key rotation, backup restore, HTTPS, Kubernetes on k3s and capacity.
-OIDC, SAML and SCIM were tested with Thesmos over TLS. The project maintainers
-accepted the release; [release-policy.json](../release-policy.json) records the
-acceptance and the exact build inputs. [Maintenance](../MAINTENANCE.md)
-describes the release process.
+[automated tests](VALIDATION.md): secure startup, MFA and recovery, upgrade from
+`v4.15.0-thesmos.5`, rollback, key rotation, backup restore, HTTPS, Kubernetes
+on k3s and capacity. OIDC sign-in was tested with Thesmos over TLS in the Harbor
+Lane demonstration: its API journeys with the password grant and its browser
+journeys with PKCE and per-organization sign-in pages. SAML and SCIM are covered
+by the integration's regression tests; they were not rerun against a Thesmos
+stack for `v4.34.0`. The project owner accepted the release;
+[release-policy.json](../release-policy.json) records the acceptance and the
+exact build inputs. [Maintenance](../MAINTENANCE.md) describes the release
+process.
