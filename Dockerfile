@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-ARG GO_IMAGE=golang:1.27.1-bookworm@sha256:a4f46dc39c6b0359a3e1ed86ef14d01b374cc808649679dd5fca2290e6d54202
+ARG GO_IMAGE=golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34
 ARG NODE_IMAGE=node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
-ARG RUNTIME_IMAGE=alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+ARG RUNTIME_IMAGE=alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
 FROM ${NODE_IMAGE} AS frontend
 WORKDIR /source/web
@@ -29,7 +29,7 @@ ARG UPSTREAM_COMMIT
 RUN test "$TARGETARCH" = amd64
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=1 go test -race -p 2 ./object ./scim ./certificate ./routers \
-      -run 'TestEvaluation|TestSCIM|TestGetSyncerProviderSCIM|TestSyncerSshTunnel|TestRedirectUriMatchesPattern|TestSecureCookieFilter' -count=1 \
+      -run 'TestEvaluation|TestSCIM|TestGetSyncerProviderSCIM|TestSyncerSshTunnel|TestRedirectUriMatchesPattern|TestSecureCookieFilter|TestSettingPool' -count=1 \
     && CGO_ENABLED=1 go test -race -p 2 ./ldap -count=1
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -p 2 -mod=readonly -trimpath -buildvcs=false \
@@ -43,7 +43,8 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 RUN python3 /distribution-tools/scripts/swagger-notices.py /source/swagger /out/licenses/swagger /distribution-tools
 
 FROM ${RUNTIME_IMAGE} AS runtime
-RUN apk add --no-cache ca-certificates tzdata \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates tzdata \
     && addgroup -g 1000 casdoor \
     && adduser -D -u 1000 -G casdoor casdoor \
     && mkdir -p /conf /files /logs /data /tmp \

@@ -9,9 +9,9 @@
     "deployment_and_capacity_acceptance": true,
     "independent_review": true
   },
-  "reviewed_by": "Project owner (thesmos-project) accepted v4.15.0-thesmos.1 for production on 2026-10-07, v4.15.0-thesmos.2 on 2026-10-08, v4.15.0-thesmos.4, which includes the thesmos.3 changes, on 2026-10-30, and v4.15.0-thesmos.5 on 2026-11-08 by instructing the stable promotion, on the maintainers' security review, licence coverage report and automated acceptance results, the ten-patch export and the signed candidate image with its smoke test",
+  "reviewed_by": "Project owner (thesmos-project) accepted v4.15.0-thesmos.1 for production on 2026-10-07, v4.15.0-thesmos.2 on 2026-10-08, v4.15.0-thesmos.4, which includes the thesmos.3 changes, on 2026-10-30, and v4.15.0-thesmos.5 on 2026-11-08 by instructing the stable promotion, on the maintainers' security review, licence coverage report and automated acceptance results, the ten-patch export and the signed candidate image with its smoke test; and v4.34.0-thesmos.1 on 2026-12-08 by instructing the stable promotion, on the security review of v4.34.0 (OSV advisories, govulncheck, Trivy and OSV-Scanner) with the dependency updates it called for, the CI acceptance suites, a local capacity run of these inputs (22 connections, no failed request), the upgrade test from v4.15.0-thesmos.5 (28 checks) and the Harbor Lane demonstration on the locally built image (159 API journeys, 203 browser journeys)",
   "acceptance_evidence": "docs/RELEASE-NOTES.md#release-acceptance",
-  "accepted_build_inputs_sha256": "2b978aeae09ab71831fbfcad8e78608f8dba0ce1fdae932e1b72ecb6609bb678",
+  "accepted_build_inputs_sha256": "d2bb2e9287cd9752c543b3ff13d49ba18274c15a022f92538d640e8dd3cbd94b",
   "candidate": {
     "publication_approved": true,
     "required_acceptance": {
@@ -23,5 +23,5 @@
     "acceptance_evidence": "docs/VALIDATION.md",
     "accepted_build_inputs_sha256": "8d51760af6db1f1d850e7bcdf42018ba1f5f0d2567201b3e912f5367a5e5b122"
   },
-  "note": "v4.15.0-thesmos.4 accepted for production and stable publication. Release candidates use the candidate policy."
+  "note": "v4.34.0-thesmos.1 accepted for production and stable publication. Release candidates use the candidate policy."
 }

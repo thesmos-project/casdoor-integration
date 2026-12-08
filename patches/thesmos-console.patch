@@ -1,8 +1,8 @@
 diff --git a/web/package.json b/web/package.json
-index 1d12ae9d..c9bb3c00 100644
+index 1d12ae9d..21da885f 100644
 --- a/web/package.json
 +++ b/web/package.json
-@@ -45,7 +45,7 @@
+@@ -45,12 +45,12 @@
      "clsx": "^2.1.1",
      "cmdk": "^1.0.4",
      "codemirror": "^6.0.1",
@@ -11,12 +11,18 @@ index 1d12ae9d..c9bb3c00 100644
      "copy-to-clipboard": "^3.3.3",
      "cropperjs": "^1.6.2",
      "crypto-js": "^4.2.0",
+     "dayjs": "^1.11.13",
+-    "dompurify": "^3.4.16",
++    "dompurify": "^3.5.0",
+     "face-api.js": "^0.22.2",
+     "file-saver": "^2.0.5",
+     "i18n-iso-countries": "^7.13.0",
 @@ -62,13 +62,13 @@
      "react-cropper": "^2.1.7",
      "react-dom": "19.3.0",
      "react-i18next": "^15.2.0",
 -    "react-router-dom": "^6.28.1",
-+    "react-router-dom": "7.18.2",
++    "react-router-dom": "7.18.5",
      "reactflow": "^11.11.4",
      "recharts": "^2.15.0",
      "sonner": "^1.7.1",
@@ -27,17 +33,18 @@ index 1d12ae9d..c9bb3c00 100644
    },
    "devDependencies": {
      "@types/crypto-js": "^4.2.2",
-@@ -87,6 +87,11 @@
+@@ -87,6 +87,12 @@
      "postcss": "^8.4.49",
      "tailwindcss": "^3.4.17",
      "typescript": "^5.7.2",
 -    "vite": "^5.4.11"
-+    "vite": "6.4.3"
++    "vite": "6.4.4"
 +  },
 +  "resolutions": {
 +    "**/node-fetch": "2.7.0",
 +    "**/source-map-js": "1.2.2",
-+    "**/postcss-selector-parser": "7.1.6"
++    "**/postcss-selector-parser": "7.1.6",
++    "**/cross-spawn": "7.1.1"
    }
  }
 diff --git a/web/src/components/auth/AuthLayout.tsx b/web/src/components/auth/AuthLayout.tsx
@@ -334,7 +341,7 @@ index ce8bc715..170ec112 100644
      },
      {
 diff --git a/web/yarn.lock b/web/yarn.lock
-index fc8943fe..58a18680 100644
+index fc8943fe..de65fa50 100644
 --- a/web/yarn.lock
 +++ b/web/yarn.lock
 @@ -511,120 +511,135 @@
@@ -957,6 +964,36 @@ index fc8943fe..58a18680 100644
  crelt@^1.0.5, crelt@^1.0.6:
    version "1.0.7"
    resolved "https://registry.yarnpkg.com/crelt/-/crelt-1.0.7.tgz#3b441b2ddfa73161d6a2770aa4cd677f895eaf28"
+@@ -2707,10 +2699,10 @@ cropperjs@^1.5.13, cropperjs@^1.6.2:
+   resolved "https://registry.yarnpkg.com/cropperjs/-/cropperjs-1.6.3.tgz#9556a39e3896f5dfa4b5b2649931454f631e9558"
+   integrity sha512-BRb0PRIzjbfM5n+i6L2D85pSbXI/w6cnnwb9W9cRKgAmbiP+OjDeq+Irhd86IujZDXm/7JWECfscllFIdrlmfw==
+ 
+-cross-spawn@^7.0.0, cross-spawn@^7.0.2:
+-  version "7.0.6"
+-  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.0.6.tgz#8a58fe78f00dcd70c370451759dfbfaf03e8ee9f"
+-  integrity sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==
++cross-spawn@7.1.1, cross-spawn@^7.0.0, cross-spawn@^7.0.2:
++  version "7.1.1"
++  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.1.1.tgz#8be22fc31701a24c57d5a0f624cfce8503bac5af"
++  integrity sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==
+   dependencies:
+     path-key "^3.1.0"
+     shebang-command "^2.0.0"
+@@ -3015,10 +3007,10 @@ dom-helpers@^5.0.1:
+     "@babel/runtime" "^7.8.7"
+     csstype "^3.0.2"
+ 
+-dompurify@^3.4.16:
+-  version "3.4.16"
+-  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.4.16.tgz#c51b3709ea15ee9abb07e804f2ef30ea9b953128"
+-  integrity sha512-sqo+pNp3qRhCIpbgRi1y8Tgk27Bo2Ry7w0dC1NBeNTdZChWjz9Xb/KOoZbRP/R6pQZ80Qw8YhXw13hWWBbMRnQ==
++dompurify@^3.5.0:
++  version "3.5.1"
++  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.5.1.tgz#554f0ec067e61a0952c4d922e4a89b0809331558"
++  integrity sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==
+   optionalDependencies:
+     "@types/trusted-types" "^2.0.7"
+ 
 @@ -3204,34 +3196,37 @@ es-to-primitive@^1.3.0:
      is-date-object "^1.1.0"
      is-symbol "^1.1.1"
@@ -1129,23 +1166,23 @@ index fc8943fe..58a18680 100644
 -  version "6.30.6"
 -  resolved "https://registry.yarnpkg.com/react-router-dom/-/react-router-dom-6.30.6.tgz#acaf0db65efeddabd0840616243c97f578b3baf3"
 -  integrity sha512-0RHKZz7wwffvkU+2MFVT2NnjK44ssLEV+m0CAJaS2Ksmorrwj7WxH00jO0SOCW26/tINUnJHToXblDs33I38YQ==
-+react-router-dom@7.18.2:
-+  version "7.18.2"
-+  resolved "https://registry.yarnpkg.com/react-router-dom/-/react-router-dom-7.18.2.tgz#00bf1d0ce8bf17a6d831949aacda72a6120e4926"
-+  integrity sha512-AIKJ/jgGlFb3EbfCXk5Gzshiwt+l3mqbCrNjmEWMMjqQxNJ3svBa6bgzFyCC2Sw3RA0VWF1kg3uQf2OFhxb8hw==
++react-router-dom@7.18.5:
++  version "7.18.5"
++  resolved "https://registry.yarnpkg.com/react-router-dom/-/react-router-dom-7.18.5.tgz#25e19a13396de166785c1199227a64bcd6815a8d"
++  integrity sha512-9HcfDMU6JJ/fp6gJZYGwNE6RknVGS4kBjH1HkNw959mCJi70TVwdipQWv2FEol9uGpi+SZTFtVpJPtEQfayeOw==
    dependencies:
 -    "@remix-run/router" "1.23.4"
 -    react-router "6.30.6"
-+    react-router "7.18.2"
++    react-router "7.18.5"
  
 -react-router@6.30.6:
 -  version "6.30.6"
 -  resolved "https://registry.yarnpkg.com/react-router/-/react-router-6.30.6.tgz#a2ad70f3472de61c61e44182b3e5a25fd91f9f68"
 -  integrity sha512-5HfK7k5im7LTOB0EqCQmfvy4C13G92Ssj1VTmouTK3AJvyjKTnFuCV0vcMAD/JS+JC4DvDIBRrlAeJIFjh5VWg==
-+react-router@7.18.2:
-+  version "7.18.2"
-+  resolved "https://registry.yarnpkg.com/react-router/-/react-router-7.18.2.tgz#a76c46ce9e5edacd4f51289d5a71f71305db9152"
-+  integrity sha512-aUVMjFm3GAPTTZL7oYr5E7ETiqfQCHRLH+B+5afnICvf0r7kkK4eR6SMuwbSTJw/7t+12khT/Kahij49fqOCIg==
++react-router@7.18.5:
++  version "7.18.5"
++  resolved "https://registry.yarnpkg.com/react-router/-/react-router-7.18.5.tgz#808611f9f8675fe4506699815168822f4d9f3ee3"
++  integrity sha512-dTgvcXDOrLPrlLHrcZAqWveiK1hMSqN+rGAJzegP8HtmNkfRxOoshGWBNX3ZJ0cZjOHkRdlUJtaIhZMLLyGyPw==
    dependencies:
 -    "@remix-run/router" "1.23.4"
 +    cookie "^1.0.1"
@@ -1291,10 +1328,10 @@ index fc8943fe..58a18680 100644
 -    esbuild "^0.21.3"
 -    postcss "^8.4.43"
 -    rollup "^4.20.0"
-+vite@6.4.3:
-+  version "6.4.3"
-+  resolved "https://registry.yarnpkg.com/vite/-/vite-6.4.3.tgz#85a164db7ce706f2a776812efa2b340f1721858e"
-+  integrity sha512-NTKlcQjlAK7MlQoyb6LgaqHc8sso/pVyUJYWMws3jg21uTJw/LddqIFPcPqP6PzpgbIcZyKI85sFE4HBrQDA8A==
++vite@6.4.4:
++  version "6.4.4"
++  resolved "https://registry.yarnpkg.com/vite/-/vite-6.4.4.tgz#ddcfd2e568dd4904a9154d8763f2d78a3e9bf443"
++  integrity sha512-xGjU/SyjeNyb0E4KxXBvYz/1C+3JXuujvf2hXNOtnlcE+58o5ajd9N2/n2VhkiJvpCP2qQasnUpx5PXNeI+p1Q==
 +  dependencies:
 +    esbuild "^0.25.0"
 +    fdir "^6.4.4"

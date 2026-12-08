@@ -16,8 +16,8 @@ import time
 
 from acceptance_fixture import ROOT, RecipeFixture, Session, jwt_header, run
 
-# The latest published release; the candidate is the locally built image.
-PREVIOUS = "registry.thesmos.dev/thesmos/casdoor@sha256:9554e0694f6c869e45d9eae767e1111d543e8d1c5fc3a0afbd6e39fc43271962"
+# The latest published stable release (v4.15.0-thesmos.5); the candidate is the locally built image.
+PREVIOUS = "registry.thesmos.dev/thesmos/casdoor@sha256:edb3af265134c25ff1b0d209ab214b5269f865a1c706f602e83d8f7a0155a59c"
 CANDIDATE = "casdoor-integration:candidate"
 THEME = {"themeType": "default", "colorPrimary": "#2f6f5e", "borderRadius": 9, "isCompact": False, "isEnabled": True}
 # Application branding a customer sets in the console; every field must survive.
