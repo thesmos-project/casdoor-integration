@@ -2,13 +2,19 @@
 
 | Item | Value |
 | --- | --- |
-| Version | `v4.34.0-thesmos.1` (stable) |
+| Version | `v4.34.0-thesmos.2` (stable) |
 | Based on | Casdoor `v4.34.0` with [two patches](PATCHES.md) |
 | Platform | `linux/amd64` |
-| Image | `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1`, digest `sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19` |
+| Image | `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.2`, digest `sha256:eab85108c2ecadce4354957312dc5b0b4526af0f27380349c98c6ea5c25ff004` |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
 
 ## v4.34.0-thesmos.2
+
+Published stable: `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.2`,
+digest `sha256:eab85108c2ecadce4354957312dc5b0b4526af0f27380349c98c6ea5c25ff004`,
+signed and attested by the publish workflow; the pulled digest passed the image
+smoke test, the capacity test (22 connections, no failed request), and the live
+SAML, SCIM and OIDC evaluation suite against Thesmos Enterprise and Community.
 
 Fixes case-insensitive SCIM filtering on PostgreSQL. Live SAML and SCIM
 acceptance against Thesmos Enterprise and Community on `v4.34.0-thesmos.1`
