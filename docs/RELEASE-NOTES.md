@@ -8,7 +8,7 @@
 | Image | `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1`, digest `sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19` |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
 
-## v4.34.0-thesmos.2 (unreleased)
+## v4.34.0-thesmos.2
 
 Fixes case-insensitive SCIM filtering on PostgreSQL. Live SAML and SCIM
 acceptance against Thesmos Enterprise and Community on `v4.34.0-thesmos.1`
@@ -34,8 +34,7 @@ upstream `v4.34.0` now supports `co`), `browser.cjs` (12/12: SAML signed
 assertions, dual response and assertion signatures, replay, tamper and
 cross-browser rejection, and OIDC browser sign-in), and `scim-sync.cjs` (28/28:
 automatic bidirectional SCIM sync, persistent SAML NameID sessions, offboarding,
-reactivation, deletion and same-name replacement). Awaiting maintainer approval
-to publish.
+reactivation, deletion and same-name replacement).
 
 ## v4.34.0-thesmos.1
 
@@ -238,12 +237,11 @@ source coverage check of the [image contents](DISTRIBUTION.md), and the
 on k3s and capacity. OIDC sign-in was tested with Thesmos over TLS in the Harbor
 Lane demonstration: its API journeys with the password grant and its browser
 journeys with PKCE and per-organization sign-in pages. SAML and SCIM were rerun
-live against Thesmos Enterprise and Community for `v4.34.0-thesmos.2` (built
-locally, awaiting publication approval): signed SAML assertions, dual
+live against Thesmos Enterprise and Community for `v4.34.0-thesmos.2`: signed SAML assertions, dual
 signatures, replay/tamper/cross-browser rejection, persistent NameIDs,
 case-insensitive `userName` and `displayName` SCIM filters, and automatic
 bidirectional SCIM provisioning and offboarding all passed. The project owner
-accepted `v4.34.0-thesmos.1`;
+accepted the release;
 [release-policy.json](../release-policy.json) records the acceptance and the
 exact build inputs. [Maintenance](../MAINTENANCE.md) describes the release
 process.

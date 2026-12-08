@@ -1,6 +1,6 @@
 {
-  "production_ready": false,
-  "registry_publication_approved": false,
+  "production_ready": true,
+  "registry_publication_approved": true,
   "required_acceptance": {
     "security_review": true,
     "dependency_and_asset_licensing": true,
@@ -9,9 +9,9 @@
     "deployment_and_capacity_acceptance": true,
     "independent_review": true
   },
-  "reviewed_by": "Project owner (thesmos-project) accepted v4.15.0-thesmos.1 for production on 2026-10-07, v4.15.0-thesmos.2 on 2026-10-08, v4.15.0-thesmos.4, which includes the thesmos.3 changes, on 2026-10-30, and v4.15.0-thesmos.5 on 2026-11-08 by instructing the stable promotion, on the maintainers' security review, licence coverage report and automated acceptance results, the ten-patch export and the signed candidate image with its smoke test; and v4.34.0-thesmos.1 on 2026-12-08 by instructing the stable promotion, on the security review of v4.34.0 (OSV advisories, govulncheck, Trivy and OSV-Scanner) with the dependency updates it called for, the CI acceptance suites, a local capacity run of these inputs (22 connections, no failed request), the upgrade test from v4.15.0-thesmos.5 (28 checks) and the Harbor Lane demonstration on the locally built image (159 API journeys, 203 browser journeys)",
+  "reviewed_by": "Project owner (thesmos-project) accepted v4.15.0-thesmos.1 for production on 2026-10-07, v4.15.0-thesmos.2 on 2026-10-08, v4.15.0-thesmos.4, which includes the thesmos.3 changes, on 2026-10-30, and v4.15.0-thesmos.5 on 2026-11-08 by instructing the stable promotion, on the maintainers' security review, licence coverage report and automated acceptance results, the ten-patch export and the signed candidate image with its smoke test; and v4.34.0-thesmos.1 on 2026-12-08 by instructing the stable promotion, on the security review of v4.34.0 (OSV advisories, govulncheck, Trivy and OSV-Scanner) with the dependency updates it called for, the CI acceptance suites, a local capacity run of these inputs (22 connections, no failed request), the upgrade test from v4.15.0-thesmos.5 (28 checks) and the Harbor Lane demonstration on the locally built image (159 API journeys, 203 browser journeys); and v4.34.0-thesmos.2 on 2026-12-08 by instructing the stable promotion, on the live SAML, SCIM and OIDC acceptance against Thesmos Enterprise and Community over TLS (signed SAML assertions, dual signatures, replay, tamper and cross-browser rejection, persistent NameIDs, case-insensitive userName and displayName SCIM filters on PostgreSQL, automatic bidirectional SCIM provisioning and offboarding, and the image smoke test)",
   "acceptance_evidence": "docs/RELEASE-NOTES.md#release-acceptance",
-  "accepted_build_inputs_sha256": "d2bb2e9287cd9752c543b3ff13d49ba18274c15a022f92538d640e8dd3cbd94b",
+  "accepted_build_inputs_sha256": "889df3e97f4d6afb2f47d9f7440eea2cad5f52baeee6834a1ea09c607d9c33f8",
   "candidate": {
     "publication_approved": true,
     "required_acceptance": {
@@ -23,5 +23,5 @@
     "acceptance_evidence": "docs/VALIDATION.md",
     "accepted_build_inputs_sha256": "8d51760af6db1f1d850e7bcdf42018ba1f5f0d2567201b3e912f5367a5e5b122"
   },
-  "note": "v4.34.0-thesmos.2 fixes case-insensitive SCIM filters on PostgreSQL and passed local live SAML, SCIM, OIDC and smoke acceptance; awaiting project owner approval for stable publication. Release candidates use the candidate policy."
+  "note": "v4.34.0-thesmos.2 accepted for production and stable publication. Release candidates use the candidate policy."
 }
