@@ -2,11 +2,33 @@
 
 | Item | Value |
 | --- | --- |
-| Version | `v4.34.0-thesmos.1-rc.1` (candidate; acceptance pending) |
+| Version | `v4.34.0-thesmos.1-rc.2` (candidate; acceptance pending) |
 | Based on | Casdoor `v4.34.0` with [two patches](PATCHES.md) |
 | Platform | `linux/amd64` |
-| Image | `registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1-rc.1`, digest `sha256:ed2e6c2e811f125978963d187dd9cb3d9fa56a81870821704d0089918b8f7a4a` (candidate; the README names the release to deploy) |
+| Image | Built by the publish workflow; the digest is recorded here once it exists (candidate; the README names the release to deploy) |
 | Recipes | [Compose](../recipes/compose/README.md), with an optional Caddy HTTPS proxy; [Kubernetes](../recipes/kubernetes/README.md), with a k3s overlay |
+
+## v4.34.0-thesmos.1-rc.2
+
+Keeps Casdoor within `dbMaxOpenConns`. Casdoor `v4.34.0` added site-wide
+database pool settings, edited in the console and reapplied every minute; their
+default of `0` removed the pool limit after startup and kept only two idle
+connections. Under the recipe's capacity test, rc.1 opened 40 to 42 PostgreSQL
+connections where the recipe allows 24, and served discovery and JWKS at half
+the rate of `v4.15.0-thesmos.5`. The integration patch now keeps
+`dbMaxOpenConns` as the ceiling of those settings: they can lower the pool,
+never raise or remove it, and without an idle limit the whole pool stays open.
+
+Measured on one host with the recipe's capacity test (16 clients, 20 seconds per
+workload, 384 MiB and one CPU):
+
+| Image | Peak connections | Token/s | Introspection/s | Discovery and JWKS/s |
+| --- | --- | --- | --- | --- |
+| `v4.15.0-thesmos.5` | 22 | 55 | 158 | 273 |
+| `v4.34.0-thesmos.1-rc.1` | 40, 42 | 43 to 46 | 126 to 141 | 105 to 134 |
+| `v4.34.0-thesmos.1-rc.2` | 22, 22 | 51 to 55 | 161 to 168 | 168 to 180 |
+
+Discovery and JWKS remain slower than on `v4.15.0`; no request failed.
 
 ## v4.34.0-thesmos.1-rc.1
 
