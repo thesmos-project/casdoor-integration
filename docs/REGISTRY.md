@@ -16,7 +16,7 @@ release, set:
 
 ```sh
 IMAGE_REPOSITORY=registry.thesmos.dev/thesmos/casdoor
-IMAGE_DIGEST=sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19
+IMAGE_DIGEST=sha256:eab85108c2ecadce4354957312dc5b0b4526af0f27380349c98c6ea5c25ff004
 ```
 
 Then run:

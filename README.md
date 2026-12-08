@@ -10,13 +10,13 @@ contributors; their authorship, licences and notices are kept.
 
 ## Deploy
 
-The current release is `v4.34.0-thesmos.1` for `linux/amd64`:
+The current release is `v4.34.0-thesmos.2` for `linux/amd64`:
 
 ```text
-registry.thesmos.dev/thesmos/casdoor@sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19
+registry.thesmos.dev/thesmos/casdoor@sha256:eab85108c2ecadce4354957312dc5b0b4526af0f27380349c98c6ea5c25ff004
 ```
 
-The tag `v4.34.0-thesmos.1` points to the same image. Deploy by digest so the
+The tag `v4.34.0-thesmos.2` points to the same image. Deploy by digest so the
 image cannot change under you.
 
 1. [Verify the image signature and SBOM](docs/REGISTRY.md#verify-a-published-image)

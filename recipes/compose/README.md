@@ -33,11 +33,11 @@ names the container itself. The configuration and CA must be readable by UID
 ## Start
 
 The recipe runs the published image
-`registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.1`. For production, pin
+`registry.thesmos.dev/thesmos/casdoor:v4.34.0-thesmos.2`. For production, pin
 its exact digest so the image cannot change under you:
 
 ```sh
-export CASDOOR_IMAGE=registry.thesmos.dev/thesmos/casdoor@sha256:b3f1e0d2495de558dd9504da823ca37505324db769fe03b16463062ce45daa19
+export CASDOOR_IMAGE=registry.thesmos.dev/thesmos/casdoor@sha256:eab85108c2ecadce4354957312dc5b0b4526af0f27380349c98c6ea5c25ff004
 docker compose -f recipes/compose/compose.yaml config --quiet
 docker compose -f recipes/compose/compose.yaml up -d
 ```
