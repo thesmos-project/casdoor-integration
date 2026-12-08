@@ -12,7 +12,7 @@ SCIM API. This version improves how Casdoor finds and updates those records:
 
 | Change | Why it matters |
 | --- | --- |
-| Apply equality filters to user/group lookups. | The provisioner can find an existing account or group before creating or updating it. |
+| Match `userName` and `displayName` SCIM filters case-insensitively. | On PostgreSQL, upstream `v4.34.0` SCIM filters compare strings case-sensitively; applying `LOWER(...)` restores RFC 7643 case-insensitive lookups for `userName` and `displayName` (keeping `externalId` case-exact) and uses the documented expression indexes. |
 | Count all matching records and paginate the returned results. | The provisioner can traverse a directory without mistaking a page's length for the total. |
 | Preserve group `externalId` through creation and updates. | The provisioner can retain the source group's identity across synchronization. |
 | Map SCIM `active` to Casdoor's account state, including PATCH. | A deactivation sent by the provisioner disables the corresponding Casdoor account. |
@@ -171,7 +171,9 @@ SHA-256 checksums. Original Casdoor headers and authorship are preserved.
 The series is split by surface, backend and console, because the two parts own
 disjoint files. Earlier releases split it by topic into ten patches. Upstream
 `v4.34.0` took several of those topics over itself, so the boundaries moved:
-its SCIM filters replace the integration's listing, its token lookup already
+its SCIM filters replace the integration's listing (with the integration
+retaining case-insensitive `LOWER(...)` matching on `userName` and
+`displayName`), its token lookup already
 falls back across token types, `casbin/lego` replaces the ACME swap, and a
 shared application already returns the person's organization. What remains is
 what upstream still does not do, and the historical reasons below are kept
